@@ -3,6 +3,9 @@
 {{- define "AKSNetworkPoliciesHelmValues" }}
 allowEgressToDNS:
   enabled: true
+{{- if eq (include "cluster.app.version.satisfies" (dict "root" $ "appName" "network-policies" "constraint" ">=0.7.0")) "true" }}
+  nodeLocal: true
+{{- end }}
 # AKS add-ons in kube-system that the default deny would otherwise break.
 # Pods with dnsPolicy: Default (e.g. coredns-autoscaler) resolve through Azure DNS
 # instead of CoreDNS, so they need direct egress to it.
