@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** New clusters run with AKS local accounts disabled and Entra ID with Azure RBAC: `global.controlPlane.disableLocalAccounts`, `global.controlPlane.aadProfile.managed` and `global.controlPlane.aadProfile.enableAzureRBAC` now default to `true`. The chart grants the management cluster's CAPZ identity access, so no manual Azure step is needed. Existing clusters would be moved to Entra ID on upgrade, which can't be undone. To keep an existing cluster as it is, set all three to `false` before upgrading; it then renders exactly as before. No group or role assignment for people is created by default: set `aadProfile.adminGroupObjectIDs` or assign an AKS RBAC role. See [docs/entra-id-authentication.md](https://github.com/giantswarm/cluster-aks/blob/main/docs/entra-id-authentication.md).
+- Render `aadProfile` only when `aadProfile.managed` is `true`. A cluster that explicitly set `managed: false` no longer gets an `aadProfile` block, as AKS can't turn off Entra ID integration anyway.
 - Cilium: Turn off API server URL discovery on BYO CNI clusters, as it only finds the `kubernetes` Service ClusterIP without kube-proxy replacement.
 
 ### Fixed

@@ -163,9 +163,11 @@ global:
           name: nodes
         subnetArmId: ""
   controlPlane:
-    aadProfile: {}
+    aadProfile:
+      enableAzureRBAC: true
+      managed: true
     additionalTags: {}
-    disableLocalAccounts: false
+    disableLocalAccounts: true
     dnsPrefix: ""
     logging:
       audit:
