@@ -50,6 +50,12 @@ Here is an example that would install the app to workload cluster `abc12`:
 
 See our [full reference on how to configure apps](https://docs.giantswarm.io/tutorials/fleet-management/app-platform/app-configuration/) for more details.
 
+## Entra ID authentication
+
+New clusters have AKS local accounts disabled and use Entra ID with Azure RBAC for every Kubernetes API request. The chart grants the management cluster's CAPZ identity access on its own, so no manual Azure step is needed. People get access through `global.controlPlane.aadProfile.adminGroupObjectIDs` or an AKS RBAC role assignment.
+
+Clusters created with v0.13.0 or earlier must set `disableLocalAccounts`, `aadProfile.managed` and `aadProfile.enableAzureRBAC` to `false` to stay as they are. See [docs/entra-id-authentication.md](docs/entra-id-authentication.md) for the details, the migration path and token caching.
+
 ## BYO CNI (opt-in)
 
 By default, clusters use AKS-managed networking (Azure CNI powered by Cilium), and Microsoft supports the pod network. A new cluster can instead opt into BYO CNI:

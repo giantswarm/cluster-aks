@@ -989,19 +989,28 @@
                         "aadProfile": {
                             "type": "object",
                             "title": "AAD profile",
-                            "description": "AAD integration. When managed: true, AKS uses AAD for Kubernetes API authentication.",
+                            "description": "Entra ID (AAD) integration. With managed: true, AKS authenticates Kubernetes API requests with Entra ID. Defaults to enabled; existing clusters created without it must set managed: false explicitly; see docs/entra-id-authentication.md.",
                             "additionalProperties": false,
                             "properties": {
                                 "adminGroupObjectIDs": {
                                     "type": "array",
                                     "title": "Admin group object IDs",
+                                    "description": "Object IDs of Entra groups whose members get cluster-admin. Optional with enableAzureRBAC: true, where access can also be granted with Azure role assignments.",
                                     "items": {
                                         "type": "string"
                                     }
                                 },
+                                "enableAzureRBAC": {
+                                    "type": "boolean",
+                                    "title": "Enable Azure RBAC",
+                                    "description": "Authorize Kubernetes API requests with Azure RBAC in addition to Kubernetes RBAC. Requires managed: true. The chart grants the management cluster's CAPZ identity the Azure Kubernetes Service RBAC Cluster Admin role on the cluster's resource group. The identity's object ID is read from the observe-only Crossplane UserAssignedIdentity `capz`, which the capz-crossplane-resources chart creates on the management cluster. Existing Azure role assignments for the AKS RBAC roles at resource group, subscription or management group scope also grant Kubernetes access.",
+                                    "default": true
+                                },
                                 "managed": {
                                     "type": "boolean",
-                                    "title": "Managed"
+                                    "title": "Managed",
+                                    "description": "Use AKS-managed Entra ID integration for Kubernetes API authentication.",
+                                    "default": true
                                 }
                             }
                         },
@@ -1017,8 +1026,8 @@
                         "disableLocalAccounts": {
                             "type": "boolean",
                             "title": "Disable local accounts",
-                            "description": "Disable AKS local accounts, so the static cluster-admin credential cannot be issued and all API server authentication goes through Entra ID. Requires aadProfile.managed: true. The ASO identity must also be granted cluster-admin in the workload cluster (Azure Kubernetes Service RBAC Cluster Admin Role when Azure RBAC is enabled, otherwise membership of one of aadProfile.adminGroupObjectIDs), because CAPZ reaches the cluster with an Entra token issued for that identity.",
-                            "default": false
+                            "description": "Disable AKS local accounts, so the static cluster-admin credential cannot be issued and all API server authentication goes through Entra ID. Requires aadProfile.managed: true. CAPZ reaches the cluster with an Entra token issued for its identity, so that identity needs cluster-admin in the workload cluster: with aadProfile.enableAzureRBAC: true the chart grants it; otherwise the identity must be a member of one of aadProfile.adminGroupObjectIDs. Existing clusters created with local accounts enabled must set this to false explicitly to keep them; see docs/entra-id-authentication.md.",
+                            "default": true
                         },
                         "dnsPrefix": {
                             "type": "string",

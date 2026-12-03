@@ -88,11 +88,16 @@ spec:
         securityProfile:
           workloadIdentity:
             enabled: true
-        {{- if hasKey $cp.aadProfile "managed" }}
+        {{- /* Rendered only when managed: AKS can enable Entra ID on a running cluster but never disable it,
+        so an opted-out cluster gets no aadProfile at all, the same as before this was the default. */}}
+        {{- if $cp.aadProfile.managed }}
         aadProfile:
-          managed: {{ $cp.aadProfile.managed }}
+          managed: true
           adminGroupObjectIDs:
             {{- toYaml ($cp.aadProfile.adminGroupObjectIDs | default list) | nindent 12 }}
+          {{- if $cp.aadProfile.enableAzureRBAC }}
+          enableAzureRBAC: true
+          {{- end }}
         {{- end }}
         {{- if $cp.disableLocalAccounts }}
         disableLocalAccounts: true

@@ -1,4 +1,11 @@
 global:
+  # Offline renders have no management cluster to look up the CAPZ identity in
+  # (see cluster-aks.capzIdentity.principalId), so CI opts out of the Azure RBAC
+  # grant. The unit tests cover it with a fake identity.
+  controlPlane:
+    aadProfile:
+      enableAzureRBAC: false
+
   release:
     version: v34.4.0
 
