@@ -21,6 +21,11 @@ global:
         subnetArmId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/existing-network-rg/providers/Microsoft.Network/virtualNetworks/existing-vnet/subnets/existing-subnet
 
   controlPlane:
+    # Offline renders have no management cluster to look up the CAPZ identity in
+    # (see cluster-aks.capzIdentity.principalId), so CI opts out of the Azure RBAC
+    # grant. The unit tests cover it with a fake identity.
+    aadProfile:
+      enableAzureRBAC: false
     networking:
       networkPluginMode: overlay
       outboundType: userDefinedRouting

@@ -1,0 +1,78 @@
+suite: Entra ID authentication defaults
+templates:
+  - templates/list.yaml
+values:
+  - values/entra-id-defaults-values.yaml
+set:
+  global.managementCluster: mymc
+kubernetesProvider:
+  scheme:
+    "managedidentity.azure.upbound.io/v1beta1/UserAssignedIdentity":
+      gvr:
+        group: managedidentity.azure.upbound.io
+        version: v1beta1
+        resource: userassignedidentities
+      namespaced: false
+  objects:
+    - apiVersion: managedidentity.azure.upbound.io/v1beta1
+      kind: UserAssignedIdentity
+      metadata:
+        name: capz
+      status:
+        atProvider:
+          principalId: 11111111-1111-1111-1111-111111111111
+tests:
+  - it: disables local accounts and enables Entra ID and Azure RBAC by default
+    documentSelector:
+      path: kind
+      value: AzureASOManagedControlPlane
+    asserts:
+      - equal:
+          path: spec.resources[0].spec.disableLocalAccounts
+          value: true
+      - equal:
+          path: spec.resources[0].spec.aadProfile
+          value:
+            managed: true
+            adminGroupObjectIDs: []
+            enableAzureRBAC: true
+      - equal:
+          path: spec.resources[0].spec.operatorSpec.secrets.userCredentials.name
+          value: test-wc-minimal-user-kubeconfig
+
+  - it: grants the CAPZ identity access by default
+    asserts:
+      - containsDocument:
+          apiVersion: authorization.azure.upbound.io/v1beta1
+          kind: RoleAssignment
+          name: test-wc-minimal-capz-aks-rbac-cluster-admin
+          any: true
+
+  - it: renders no Entra ID settings when a cluster opts out
+    set:
+      global.controlPlane.disableLocalAccounts: false
+      global.controlPlane.aadProfile.managed: false
+      global.controlPlane.aadProfile.enableAzureRBAC: false
+    asserts:
+      - notExists:
+          path: spec.resources[0].spec.aadProfile
+        documentSelector: &cp
+          path: kind
+          value: AzureASOManagedControlPlane
+      - notExists:
+          path: spec.resources[0].spec.disableLocalAccounts
+        documentSelector: *cp
+      - notExists:
+          path: spec.resources[0].spec.operatorSpec.secrets
+        documentSelector: *cp
+      - containsDocument:
+          apiVersion: authorization.azure.upbound.io/v1beta1
+          kind: RoleAssignment
+        not: true
+
+  - it: tells how to opt out when only Entra ID is turned off
+    set:
+      global.controlPlane.aadProfile.managed: false
+    asserts:
+      - failedTemplate:
+          errorPattern: "disableLocalAccounts requires global.controlPlane.aadProfile.managed: true.*To opt out of Entra ID, also set"

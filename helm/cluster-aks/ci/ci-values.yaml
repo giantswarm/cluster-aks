@@ -16,6 +16,11 @@ global:
     baseDomain: azuretest.gigantic.io
 
   controlPlane:
+    # Offline renders have no management cluster to look up the CAPZ identity in
+    # (see cluster-aks.capzIdentity.principalId), so CI opts out of the Azure RBAC
+    # grant. The unit tests cover it with a fake identity.
+    aadProfile:
+      enableAzureRBAC: false
     sku:
       tier: Standard
 

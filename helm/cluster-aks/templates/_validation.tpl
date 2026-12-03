@@ -71,9 +71,9 @@ Cross-field validation. Produces no output — only `fail` calls as side effects
 {{- fail "global.controlPlane.networking.outboundType userDefinedRouting requires global.connectivity.network.vnet.subnetArmId (BYO VNet); a chart-created VNet has no route table to send egress to your egress device" -}}
 {{- end -}}
 {{- if and $cp.disableLocalAccounts (not $cp.aadProfile.managed) -}}
-{{- fail "global.controlPlane.disableLocalAccounts requires global.controlPlane.aadProfile.managed: true; AKS only accepts disabling local accounts on Entra-integrated clusters, and without it no client (including CAPZ) can authenticate to the API server" -}}
+{{- fail "global.controlPlane.disableLocalAccounts requires global.controlPlane.aadProfile.managed: true; AKS only accepts disabling local accounts on Entra-integrated clusters, and without it no client (including CAPZ) can authenticate to the API server. To opt out of Entra ID, also set global.controlPlane.disableLocalAccounts: false and global.controlPlane.aadProfile.enableAzureRBAC: false" -}}
 {{- end -}}
 {{- if and $cp.aadProfile.enableAzureRBAC (not $cp.aadProfile.managed) -}}
-{{- fail "global.controlPlane.aadProfile.enableAzureRBAC requires global.controlPlane.aadProfile.managed: true; AKS only supports Azure RBAC on Entra-integrated clusters" -}}
+{{- fail "global.controlPlane.aadProfile.enableAzureRBAC requires global.controlPlane.aadProfile.managed: true; AKS only supports Azure RBAC on Entra-integrated clusters. To opt out of Entra ID, also set global.controlPlane.aadProfile.enableAzureRBAC: false" -}}
 {{- end -}}
 {{- end -}}
