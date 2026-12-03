@@ -7,13 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- Network policies: allow DNS to AKS LocalDNS on the node, which Kubernetes 1.37 clusters resolve through. Needs network-policies 0.7.0.
+- Add `global.controlPlane.aadProfile.enableAzureRBAC`. When `true`, the chart grants the management cluster's CAPZ identity the Azure Kubernetes Service RBAC Cluster Admin role on the cluster's resource group with a Crossplane `RoleAssignment`, reading the identity's object ID from the Crossplane `UserAssignedIdentity` `capz` on the management cluster.
 
 ### Changed
 
 - Cilium: Turn off API server URL discovery on BYO CNI clusters, as it only finds the `kubernetes` Service ClusterIP without kube-proxy replacement.
+
+### Fixed
+
+- Network policies: allow DNS to AKS LocalDNS on the node, which Kubernetes 1.37 clusters resolve through. Needs network-policies 0.7.0.
 
 ## [0.13.0] - 2026-11-12
 
