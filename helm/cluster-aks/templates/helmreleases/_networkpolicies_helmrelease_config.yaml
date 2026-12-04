@@ -3,7 +3,7 @@
 {{- define "AKSNetworkPoliciesHelmValues" }}
 allowEgressToDNS:
   enabled: true
-{{- if eq (include "cluster.app.version.satisfies" (dict "root" $ "appName" "network-policies" "constraint" ">=0.7.0")) "true" }}
+{{- if eq (include "cluster.app.version.satisfies" (dict "root" $ "appName" "network-policies" "constraint" ">=0.6.1")) "true" }}
   nodeLocal: true
 {{- end }}
 # AKS add-ons in kube-system that the default deny would otherwise break.

@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Network policies: allow DNS to AKS LocalDNS on the node, which Kubernetes 1.37 clusters resolve through. Needs network-policies 0.7.0.
+- Network policies: allow DNS to AKS LocalDNS on the node, which Kubernetes 1.37 clusters resolve through. Needs network-policies 0.6.1.
 
 ## [0.13.0] - 2026-11-12
 
