@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Pass `global.connectivity.network.pods.cidrBlocks` to AKS as the pod CIDR with Azure CNI Overlay. Overlay clusters so far got the AKS default `10.244.0.0/16` instead. AKS can't change the pod CIDR of an existing cluster, so set `pods.cidrBlocks` to `["10.244.0.0/16"]` on such clusters before upgrading.
+
 ## [1.0.0] - 2026-12-03
 
 ### Added

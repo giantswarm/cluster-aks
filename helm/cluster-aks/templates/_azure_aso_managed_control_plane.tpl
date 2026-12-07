@@ -78,7 +78,7 @@ spec:
           {{- with (first ($net.network.services.cidrBlocks | default list)) }}
           serviceCidr: {{ . | quote }}
           {{- end }}
-          {{- if eq $cp.networking.networkPlugin "kubenet" }}
+          {{- if or (eq $cp.networking.networkPlugin "kubenet") (eq $cp.networking.networkPluginMode "overlay") }}
           {{- with (first ($net.network.pods.cidrBlocks | default list)) }}
           podCidr: {{ . | quote }}
           {{- end }}
