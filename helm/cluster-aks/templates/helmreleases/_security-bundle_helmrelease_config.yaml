@@ -5,6 +5,9 @@ userConfig:
   kyverno:
     configMap:
       values:
+        ciliumNetworkPolicy:
+          localNodeDNS:
+            enabled: true
         kyverno:
           admissionController:
             tolerations:

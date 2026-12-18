@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Allow Kyverno to resolve names through LocalDNS on the node.
+
 ## [1.0.0] - 2026-12-03
 
 ### Added
