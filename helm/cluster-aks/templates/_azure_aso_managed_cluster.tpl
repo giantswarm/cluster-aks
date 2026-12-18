@@ -129,10 +129,13 @@ spec:
         owner:
           name: {{ include "cluster-aks.audit.crName" . }}
         azureName: audit
-        # Used by the diagnostic setting that writes the stream, which needs Manage
-        # and Send. Nothing reads its keys, so no connection string is exported:
-        # Manage would let anyone holding it delete the hub or the namespace.
+        # Used by the diagnostic setting that writes the stream. Azure requires
+        # Manage, Send and Listen together here, as Manage includes the other two.
+        # Nothing reads its keys, so no connection string is exported: anyone
+        # holding one could delete the hub or forge records. The log collector
+        # uses the Listen-only rule on the hub below.
         rights:
+          - Listen
           - Manage
           - Send
     - apiVersion: eventhub.azure.com/v1api20240101

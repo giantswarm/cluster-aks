@@ -24,7 +24,7 @@ tests:
             kind: NamespacesAuthorizationRule
           any: true
 
-  - it: gives the diagnostic setting a namespace rule without Listen and without an exported secret
+  - it: keeps the namespace rule for the diagnostic setting and exports no secret from it
     documentSelector:
       path: kind
       value: AzureASOManagedCluster
@@ -32,6 +32,7 @@ tests:
       - equal:
           path: spec.resources[?(@.kind == "NamespacesAuthorizationRule")].spec.rights
           value:
+            - Listen
             - Manage
             - Send
       - notExists:
