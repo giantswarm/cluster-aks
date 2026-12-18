@@ -1,0 +1,68 @@
+suite: API server audit log Event Hub
+templates:
+  - templates/list.yaml
+values:
+  - ../ci/test-wc-logging-values.yaml
+set:
+  global.managementCluster: mymc
+tests:
+  - it: renders no Event Hub resources when audit logging is disabled
+    set:
+      global.controlPlane.logging.audit.enabled: false
+    documentSelector:
+      path: kind
+      value: AzureASOManagedCluster
+    asserts:
+      - notContains:
+          path: spec.resources
+          content:
+            kind: NamespacesEventhubsAuthorizationRule
+          any: true
+      - notContains:
+          path: spec.resources
+          content:
+            kind: NamespacesAuthorizationRule
+          any: true
+
+  - it: gives the diagnostic setting a namespace rule without Listen and without an exported secret
+    documentSelector:
+      path: kind
+      value: AzureASOManagedCluster
+    asserts:
+      - equal:
+          path: spec.resources[?(@.kind == "NamespacesAuthorizationRule")].spec.rights
+          value:
+            - Manage
+            - Send
+      - notExists:
+          path: spec.resources[?(@.kind == "NamespacesAuthorizationRule")].spec.operatorSpec
+      - equal:
+          path: spec.resources[?(@.kind == "DiagnosticSetting")].spec.eventHubAuthorizationRuleReference
+          value:
+            group: eventhub.azure.com
+            kind: NamespacesAuthorizationRule
+            name: test-wc-logging-audit
+
+  - it: gives the log collector a Listen-only rule on the hub that exports the connection string
+    documentSelector:
+      path: kind
+      value: AzureASOManagedCluster
+    asserts:
+      - equal:
+          path: spec.resources[?(@.kind == "NamespacesEventhubsAuthorizationRule")].metadata.name
+          value: test-wc-logging-audit-listen
+      - equal:
+          path: spec.resources[?(@.kind == "NamespacesEventhubsAuthorizationRule")].spec.owner.name
+          value: test-wc-logging-audit
+      - equal:
+          path: spec.resources[?(@.kind == "NamespacesEventhubsAuthorizationRule")].spec.azureName
+          value: listen
+      - equal:
+          path: spec.resources[?(@.kind == "NamespacesEventhubsAuthorizationRule")].spec.rights
+          value:
+            - Listen
+      - equal:
+          path: spec.resources[?(@.kind == "NamespacesEventhubsAuthorizationRule")].spec.operatorSpec.secrets.primaryConnectionString
+          value:
+            name: test-wc-logging-audit-eventhub
+            key: primaryConnectionString

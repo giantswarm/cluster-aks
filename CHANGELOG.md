@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Audit logging: Export a Listen-only connection string for the audit log collector. It comes from a new `NamespacesEventhubsAuthorizationRule` scoped to the `audit` Event Hub and lands in the same `<cluster>-audit-eventhub` Secret as before. The namespace-level `audit` authorization rule keeps Manage and Send for the diagnostic setting, but no longer has Listen and no longer exports a connection string, so whoever can read the collector's credentials can't delete the hub or forge audit records. Needs ASO to have the `eventhub.azure.com/NamespacesEventhubsAuthorizationRule` CRD, which cluster-api-provider-azure-app installs from its next release. Clusters that already ship audit logs should rotate the keys of the `audit` namespace rule once the new string is in place.
+
 ## [1.0.0] - 2026-12-03
 
 ### Added
