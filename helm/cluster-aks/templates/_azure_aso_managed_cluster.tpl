@@ -129,12 +129,33 @@ spec:
         owner:
           name: {{ include "cluster-aks.audit.crName" . }}
         azureName: audit
-        # Manage and Send are required by the diagnostic setting that writes the
-        # stream, Listen by the collector that reads it.
+        # Used by the diagnostic setting that writes the stream. Azure requires
+        # Manage, Send and Listen together here, as Manage includes the other two.
+        # Nothing reads its keys, so no connection string is exported: anyone
+        # holding one could delete the hub or forge records. The log collector
+        # uses the Listen-only rule on the hub below.
         rights:
           - Listen
           - Manage
           - Send
+    - apiVersion: eventhub.azure.com/v1api20240101
+      kind: NamespacesEventhubsAuthorizationRule
+      metadata:
+        name: {{ include "cluster-aks.audit.listenCrName" . }}
+        {{- with (include "cluster-aks.aso.credentialSecretName" .) }}
+        annotations:
+          serviceoperator.azure.com/credential-from: {{ . | quote }}
+        {{- end }}
+      spec:
+        owner:
+          name: {{ include "cluster-aks.audit.crName" . }}
+        azureName: {{ include "cluster-aks.audit.listenRule.name" . | quote }}
+        # Listen only, and scoped to the audit hub. The log collector copies this
+        # connection string into the workload cluster, where anyone who can read
+        # Secrets in kube-system can read it. With Listen they can read the audit
+        # stream, but not forge records or delete the hub.
+        rights:
+          - Listen
         operatorSpec:
           secrets:
             primaryConnectionString:

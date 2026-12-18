@@ -235,8 +235,24 @@ cluster name so that several clusters can live in the same namespace.
 {{- end -}}
 
 {{/*
+Kubernetes object name of the audit hub's Listen-only authorization rule.
+*/}}
+{{- define "cluster-aks.audit.listenCrName" -}}
+{{- printf "%s-listen" (include "cluster-aks.audit.crName" .) -}}
+{{- end -}}
+
+{{/*
+Azure name of the audit hub's Listen-only authorization rule. Scoped to the
+hub, unlike the namespace-level `audit` rule the diagnostic setting writes with.
+*/}}
+{{- define "cluster-aks.audit.listenRule.name" -}}
+listen
+{{- end -}}
+
+{{/*
 Name of the Secret that ASO writes the Event Hub connection string to. The
-log collector reads the stream with these credentials.
+log collector reads the stream with these credentials, so the string comes from
+the Listen-only rule on the hub and not from the namespace-level rule.
 */}}
 {{- define "cluster-aks.audit.connectionStringSecretName" -}}
 {{- printf "%s-audit-eventhub" (include "cluster-aks.resource.name" .) -}}
