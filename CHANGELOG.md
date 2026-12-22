@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Allow Kyverno to resolve names through LocalDNS on the node.
 - Audit logging: Export the connection string for the audit log collector from a new `NamespacesEventhubsAuthorizationRule` scoped to the `audit` Event Hub with Listen only, into the same `<cluster>-audit-eventhub` Secret as before. The namespace-level `audit` rule the diagnostic setting writes with no longer exports a connection string, so the collector's credentials can't delete the hub or forge audit records. It still has Manage, Send and Listen, as Azure requires them together there. Needs cluster-api-provider-azure-app with the `eventhub.azure.com/NamespacesEventhubsAuthorizationRule` CRD (the release after 5.0.0) on the management cluster before this chart is upgraded, otherwise the cluster can't reconcile. On a cluster that already has audit logging enabled, ASO won't overwrite the existing Secret, which the namespace rule owns: delete the Secret `<cluster>-audit-eventhub` once after the upgrade and ASO recreates it from the new rule. Then rotate the keys of the `audit` namespace rule, as the old string may already sit in the workload cluster.
 
 ## [1.0.0] - 2026-12-03
