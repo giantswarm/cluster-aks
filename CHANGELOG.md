@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
 ### Changed
 
 - Allow Kyverno to resolve names through LocalDNS on the node.
@@ -186,7 +188,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - added: Post-install/post-upgrade/post-rollback hook that sets an ownerReference on the ASO credentials Secret and on the `AzureClusterIdentity` CR pointing at the `AzureASOManagedCluster`, so they are garbage-collected when the cluster is deleted.
 - changed: `app.giantswarm.io` label group was changed to `application.giantswarm.io`
 
-[Unreleased]: https://github.com/giantswarm/cluster-aks/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/giantswarm/cluster-aks/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/giantswarm/cluster-aks/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/giantswarm/cluster-aks/compare/v0.13.0...v1.0.0
 [0.13.0]: https://github.com/giantswarm/cluster-aks/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/giantswarm/cluster-aks/compare/v0.11.1...v0.12.0
